@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@4.9.0/fonts/remixicon.css" rel="stylesheet" />
+    <title>Toast Notification</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            background:
+                radial-gradient(circle at top left, #6366f1, transparent 40%),
+                radial-gradient(circle at bottom right, #22c55e, transparent 40%),
+                linear-gradient(135deg, #020617, #0f172a);
+            overflow: hidden;
+        }
+
+        /* floating blur shapes */
+        body::before,
+        body::after {
+            content: "";
+            position: absolute;
+            width: 280px;
+            height: 280px;
+            filter: blur(90px);
+            opacity: .6;
+            z-index: -1;
+        }
+
+        body::before {
+            background: #2563eb;
+            top: 10%;
+            left: 15%;
+        }
+
+        body::after {
+            background: #22c55e;
+            bottom: 10%;
+            right: 15%;
+        }
+
+
+        .container {
+            width: 400px;
+            width: 300px;
+            padding: 15px;
+            border-radius: 18px;
+            background: var(--glass);
+            backdrop-filter: blur(14px);
+            border: 1px solid var(--border);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        .container h2 {
+            margin-bottom: 18px;
+            font-size: 22px;
+            letter-spacing: .5px;
+            text-align: center;
+            color: white;
+        }
+
+        .btns-box {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+
+        .container button {
+            padding: 8px 10px;
+            border: none;
+            color: white;
+            font-size: 17px;
+            font-weight: bold;
+            border-radius: 7px;
+            cursor: pointer;
+            margin: 10px;
+        }
+
+        .container button:nth-child(1) {
+            background: linear-gradient(135deg, #16a34a, #22c55e);
+        }
+
+        .container button:nth-child(2) {
+            background: linear-gradient(135deg, #dc2626, #ef4444);
+        }
+
+        .container button:nth-child(3) {
+            background: linear-gradient(135deg, #2563eb, #1e3a8a);
+        }
+
+        /* toast */
+        .toast {
+            position: fixed;
+            top: 12%;
+            right: -350px;
+            width: 280px;
+            height: 56px;
+            padding-left: 20px;
+
+            display: flex;
+            align-items: center;
+            gap: 10px;
+
+            color: white;
+            border-radius: 8px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+
+            overflow: hidden;
+            opacity: 0;
+            transition: 0.45s cubic-bezier(0.4, 1, 0.4, 1);
+            z-index: 999;
+        }
+
+        .toast.active {
+            right: 10%;
+            opacity: 1;
+        }
+
+        /* VARIANTS */
+        .toast.success {
+            background: linear-gradient(135deg, #16a34a, #22c55e);
+        }
+
+        .toast.error {
+            background: linear-gradient(135deg, #dc2626, #ef4444);
+        }
+
+        .toast.info {
+            background: linear-gradient(135deg, #2563eb, #1e3a8a);
+        }
+
+        /* TIME BAR */
+        .toast .time-bar {
+            height: 4px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.35);
+            position: absolute;
+            bottom: 0;
+            left: 0;
+        }
+
+        .toast.active .time-bar span {
+            display: block;
+            height: 100%;
+            background: white;
+            animation: bar 3s linear forwards;
+        }
+
+        @keyframes bar {
+            from {
+                width: 100%;
+            }
+
+            to {
+                width: 0%;
+            }
+        }
+
+        #toast-close {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            cursor: pointer;
+            font-size: 18px;
+            color: white;
+            overflow: hidden;
+            padding: 2px;
+        }
+
+        /* footer */
+        footer {
+            margin-top: 2rem;
+            font-size: 12px;
+            color: white;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- toast -->
+    <div id="toast" class="toast">
+        <div class="toast-content">
+            <span id="toast-close"><i class="ri-close-fill"></i></span>
+            <span id="toast-content"></span>
+        </div>
+        <div class="time-bar"><span></span></div>
+    </div>
+
+    <!-- container -->
+    <div class="container">
+        <h2>Toast Notification</h2>
+        <div class="btns-box">
+            <button onclick="toast('success')">Success</button>
+            <button onclick="toast('error')">Error</button>
+            <button onclick="toast('info')">Info</button>
+        </div>
+        <div>
+            <footer>Made with ❤️ using JavaScript</footer>
+        </div>
+    </div>
+
+    <script>
+        const toastBox = document.getElementById("toast");
+        const toastContent = document.getElementById("toast-content");
+        const toastClose = document.getElementById("toast-close");
+
+        let toastTimer;
+
+        function toast(type) {
+            clearTimeout(toastTimer);
+
+            // reset animation
+            toastBox.className = "toast";
+            void toastBox.offsetWidth;
+
+            if (type === "success") {
+                toastBox.classList.add("active", "success");
+                toastContent.innerHTML =
+                    `<i class="ri-checkbox-circle-fill"></i> Login Successfully!`;
+            }
+            else if (type === "error") {
+                toastBox.classList.add("active", "error");
+                toastContent.innerHTML =
+                    `<i class="ri-close-circle-fill"></i> Something went wrong`;
+            }
+            else {
+                toastBox.classList.add("active", "info");
+                toastContent.innerHTML =
+                    `<i class="ri-information-2-fill"></i> Information`;
+            }
+
+            toastTimer = setTimeout(() => {
+                toastBox.classList.remove("active");
+            }, 3000);
+        }
+
+        toastClose.addEventListener("click", () => {
+            toastBox.classList.remove("active");
+            clearTimeout(toastTimer);
+        });
+    </script>
+
+</body>
+
+</html>
